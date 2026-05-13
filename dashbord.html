@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpFame — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#E8EDF2;--navy:#2C3947;--steel:#547A95;--gold:#C2A56D;
+  --sidebar-w:260px;--bg:#f0f3f7;
+  --green:#22c55e;--red:#ef4444;--orange:#f97316;
+}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--navy);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:var(--sidebar-w);background:var(--navy);min-height:100vh;position:fixed;top:0;right:0;display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:0.8rem}
+.sidebar-logo-icon{width:40px;height:40px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:var(--navy);flex-shrink:0}
+.sidebar-logo-text{font-size:1.2rem;font-weight:800;color:white}
+.sidebar-logo-text span{color:var(--gold)}
+.sidebar-admin{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:0.8rem}
+.admin-avatar{width:38px;height:38px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:0.85rem;font-weight:800;flex-shrink:0}
+.admin-name{font-size:0.88rem;font-weight:700;color:white}
+.admin-role{font-size:0.72rem;color:rgba(255,255,255,0.4)}
+
+.sidebar-nav{flex:1;padding:1rem 0}
+.nav-section-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.25);padding:0.8rem 1.5rem 0.4rem}
+.nav-item{display:flex;align-items:center;gap:0.8rem;padding:0.75rem 1.5rem;cursor:pointer;transition:background 0.2s,color 0.2s;color:rgba(255,255,255,0.5);font-size:0.88rem;font-weight:500;position:relative;text-decoration:none}
+.nav-item:hover,.nav-item.active{background:rgba(255,255,255,0.08);color:white}
+.nav-item.active::before{content:'';position:absolute;right:0;top:20%;bottom:20%;width:3px;background:var(--gold);border-radius:2px 0 0 2px}
+.nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-right:auto;background:var(--gold);color:var(--navy);font-size:0.65rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:10px}
+.sidebar-footer{padding:1.2rem 1.5rem;border-top:1px solid rgba(255,255,255,0.07)}
+.sidebar-footer a{display:flex;align-items:center;gap:0.7rem;color:rgba(255,255,255,0.35);text-decoration:none;font-size:0.82rem;font-weight:500;transition:color 0.2s}
+.sidebar-footer a:hover{color:white}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);flex:1;display:flex;flex-direction:column}
+
+/* TOP BAR */
+.topbar{background:white;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(44,57,71,0.08);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:1.1rem;font-weight:800;color:var(--navy)}
+.topbar-title span{color:var(--steel);font-weight:400;font-size:0.85rem;margin-right:0.5rem}
+.topbar-actions{display:flex;align-items:center;gap:1rem}
+.topbar-search{background:var(--bg);border:1px solid rgba(44,57,71,0.1);border-radius:8px;padding:0.5rem 1rem;font-family:'Tajawal',sans-serif;font-size:0.85rem;color:var(--navy);outline:none;width:220px;direction:rtl}
+.topbar-notif{width:36px;height:36px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:1rem;border:1px solid rgba(44,57,71,0.08)}
+.notif-dot{position:absolute;top:6px;left:6px;width:8px;height:8px;background:var(--gold);border-radius:50%;border:2px solid white}
+.topbar-wa{background:#25D366;color:white;border:none;border-radius:8px;padding:0.5rem 1.2rem;font-family:'Tajawal',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:0.4rem;text-decoration:none}
+
+/* CONTENT */
+.content{padding:2rem;flex:1}
+
+/* PAGE (tabs) */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== STATS CARDS ===== */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem}
+.stat-card{background:white;border-radius:12px;padding:1.4rem 1.5rem;border:1px solid rgba(44,57,71,0.06);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%}
+.stat-card.blue::before{background:var(--steel)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.red::before{background:var(--red)}
+.stat-label{font-size:0.75rem;color:var(--navy);opacity:0.5;margin-bottom:0.5rem;font-weight:500}
+.stat-val{font-size:1.9rem;font-weight:800;color:var(--navy);line-height:1;margin-bottom:0.4rem}
+.stat-change{font-size:0.75rem;font-weight:600;display:flex;align-items:center;gap:0.3rem}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+.stat-icon{position:absolute;top:1.2rem;left:1.2rem;font-size:1.5rem;opacity:0.15}
+
+/* GRID 2 COL */
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:1.5rem}
+
+/* CARD */
+.card{background:white;border-radius:12px;border:1px solid rgba(44,57,71,0.06);overflow:hidden}
+.card-header{padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(44,57,71,0.06)}
+.card-title{font-size:0.9rem;font-weight:700;color:var(--navy)}
+.card-action{font-size:0.75rem;color:var(--steel);font-weight:600;cursor:pointer;background:none;border:none;font-family:'Tajawal';padding:0}
+.card-body{padding:1.5rem}
+
+/* ORDERS TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:0.83rem}
+th{background:var(--bg);padding:0.7rem 1rem;text-align:right;font-size:0.72rem;font-weight:700;color:var(--navy);opacity:0.5;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap}
+td{padding:0.85rem 1rem;border-bottom:1px solid rgba(44,57,71,0.05);white-space:nowrap;color:var(--navy)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(84,122,149,0.03)}
+.status-badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.7rem;border-radius:20px;font-size:0.72rem;font-weight:700}
+.status-badge::before{content:'';width:6px;height:6px;border-radius:50%}
+.status-badge.active{background:#e8f9f0;color:#16a34a}
+.status-badge.active::before{background:#22c55e}
+.status-badge.pending{background:#fff8e8;color:#d97706}
+.status-badge.pending::before{background:#f59e0b}
+.status-badge.paused{background:#f5f5f5;color:#6b7280}
+.status-badge.paused::before{background:#9ca3af}
+.status-badge.cancelled{background:#fff0f0;color:#dc2626}
+.status-badge.cancelled::before{background:#ef4444}
+.pkg-chip{display:inline-block;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-weight:700}
+.pkg-chip.starter{background:rgba(84,122,149,0.12);color:var(--steel)}
+.pkg-chip.growth{background:rgba(34,197,94,0.12);color:#15803d}
+.pkg-chip.pro{background:rgba(194,165,109,0.18);color:#92400e}
+.pkg-chip.elite{background:rgba(44,57,71,0.1);color:var(--navy)}
+.platform-tags{display:flex;gap:0.3rem}
+.ptag{font-size:0.68rem;font-weight:700;padding:0.15rem 0.45rem;border-radius:3px}
+.ptag.ig{background:rgba(240,148,51,0.15);color:#c2410c}
+.ptag.yt{background:rgba(255,0,0,0.1);color:#b91c1c}
+.ptag.tk{background:rgba(0,0,0,0.08);color:#374151}
+.ptag.fb{background:rgba(24,119,242,0.12);color:#1d4ed8}
+.tbl-action{background:none;border:none;color:var(--steel);cursor:pointer;font-size:0.8rem;font-weight:600;font-family:'Tajawal';padding:0.3rem 0.6rem;border-radius:4px;transition:background 0.2s}
+.tbl-action:hover{background:var(--bg)}
+
+/* CHART AREA */
+.mini-chart{height:180px;display:flex;align-items:flex-end;gap:4px;padding:0 0 0.5rem}
+.mini-bar{flex:1;border-radius:4px 4px 0 0;transition:opacity 0.2s;cursor:pointer;position:relative}
+.mini-bar:hover{opacity:0.8}
+.mini-bar-label{position:absolute;bottom:-1.3rem;left:50%;transform:translateX(-50%);font-size:0.6rem;color:var(--navy);opacity:0.4;white-space:nowrap}
+.chart-wrap{padding-bottom:1.5rem}
+
+/* QUICK STATS */
+.quick-stat{display:flex;align-items:center;justify-content:space-between;padding:0.8rem 0;border-bottom:1px solid rgba(44,57,71,0.06)}
+.quick-stat:last-child{border-bottom:none}
+.quick-stat-left{display:flex;align-items:center;gap:0.7rem}
+.quick-stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0}
+.quick-stat-name{font-size:0.85rem;font-weight:600;color:var(--navy)}
+.quick-stat-sub{font-size:0.72rem;color:var(--navy);opacity:0.45}
+.quick-stat-val{font-size:0.95rem;font-weight:800;color:var(--navy)}
+.quick-stat-change{font-size:0.72rem;font-weight:600;text-align:left}
+
+/* PAYMENT SUMMARY */
+.pay-summary{display:flex;flex-direction:column;gap:0.7rem}
+.pay-row{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1rem;background:var(--bg);border-radius:8px}
+.pay-row-left{display:flex;align-items:center;gap:0.7rem}
+.pay-row-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.8rem}
+.pay-row-method{font-size:0.82rem;font-weight:700;color:var(--navy)}
+.pay-row-count{font-size:0.72rem;color:var(--navy);opacity:0.45}
+.pay-row-amount{font-size:0.9rem;font-weight:800;color:var(--navy)}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group label{display:block;font-size:0.78rem;font-weight:700;color:var(--navy);opacity:0.6;margin-bottom:0.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg);border:1px solid rgba(44,57,71,0.1);border-radius:8px;padding:0.65rem 0.9rem;font-family:'Tajawal';font-size:0.85rem;color:var(--navy);outline:none;transition:border-color 0.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--steel)}
+.form-group textarea{height:80px;resize:none}
+.btn-save{background:var(--navy);color:white;border:none;border-radius:8px;padding:0.75rem 2rem;font-family:'Tajawal';font-size:0.88rem;font-weight:700;cursor:pointer;transition:background 0.2s}
+.btn-save:hover{background:var(--steel)}
+.btn-outline{background:transparent;color:var(--navy);border:1px solid rgba(44,57,71,0.15);border-radius:8px;padding:0.75rem 1.5rem;font-family:'Tajawal';font-size:0.88rem;font-weight:600;cursor:pointer;margin-left:0.5rem}
+
+/* NOTIFICATION TOAST */
+.toast{position:fixed;bottom:2rem;left:2rem;background:var(--navy);color:white;padding:0.8rem 1.5rem;border-radius:10px;font-size:0.85rem;font-weight:600;transform:translateY(100px);opacity:0;transition:all 0.3s;z-index:999;display:flex;align-items:center;gap:0.5rem}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:1rem}
+
+/* PROGRESS BARS */
+.prog-row{margin-bottom:0.9rem}
+.prog-header{display:flex;justify-content:space-between;margin-bottom:0.4rem}
+.prog-name{font-size:0.8rem;font-weight:600;color:var(--navy)}
+.prog-val{font-size:0.8rem;font-weight:700;color:var(--navy)}
+.prog-bar{height:6px;background:rgba(44,57,71,0.08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* CLIENTS PAGE */
+.client-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.client-card{background:white;border-radius:12px;padding:1.5rem;border:1px solid rgba(44,57,71,0.06);transition:transform 0.2s}
+.client-card:hover{transform:translateY(-3px)}
+.client-card-top{display:flex;align-items:center;gap:0.8rem;margin-bottom:1rem}
+.client-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;font-weight:800;color:white;flex-shrink:0}
+.client-card-name{font-size:0.92rem;font-weight:700;color:var(--navy)}
+.client-card-pkg{font-size:0.72rem;margin-top:0.15rem}
+.client-card-stats{display:flex;gap:0.8rem;margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid rgba(44,57,71,0.06)}
+.cli-stat-val{font-size:1rem;font-weight:800;color:var(--navy);line-height:1}
+.cli-stat-lbl{font-size:0.68rem;color:var(--navy);opacity:0.45;margin-top:0.1rem}
+.client-card-actions{display:flex;gap:0.5rem;margin-top:0.8rem}
+.btn-xs{font-size:0.75rem;font-weight:700;padding:0.35rem 0.8rem;border-radius:6px;border:none;cursor:pointer;font-family:'Tajawal';transition:opacity 0.2s}
+.btn-xs:hover{opacity:0.8}
+.btn-xs.primary{background:var(--navy);color:white}
+.btn-xs.wa{background:#25D366;color:white}
+.btn-xs.secondary{background:var(--bg);color:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✓</span> <span id="toast-msg">تم الحفظ بنجاح</span></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UF</div>
+    <div class="sidebar-logo-text">Up<span>Fame</span></div>
+  </div>
+  <div class="sidebar-admin">
+    <div class="admin-avatar">يأ</div>
+    <div>
+      <div class="admin-name">ياسين أيمن</div>
+      <div class="admin-role">مدير النظام</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">الرئيسي</div>
+    <a class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span> لوحة التحكم
+    </a>
+    <a class="nav-item" onclick="showPage('orders',this)">
+      <span class="nav-icon">📋</span> الطلبات
+      <span class="nav-badge">12</span>
+    </a>
+    <a class="nav-item" onclick="showPage('clients',this)">
+      <span class="nav-icon">👥</span> العملاء
+    </a>
+    <a class="nav-item" onclick="showPage('payments',this)">
+      <span class="nav-icon">💰</span> المدفوعات
+    </a>
+
+    <div class="nav-section-label">الإدارة</div>
+    <a class="nav-item" onclick="showPage('packages',this)">
+      <span class="nav-icon">📦</span> الباقات
+    </a>
+    <a class="nav-item" onclick="showPage('reports',this)">
+      <span class="nav-icon">📈</span> التقارير
+    </a>
+    <a class="nav-item" onclick="showPage('add-client',this)">
+      <span class="nav-icon">➕</span> إضافة عميل
+    </a>
+
+    <div class="nav-section-label">النظام</div>
+    <a class="nav-item" onclick="showPage('settings',this)">
+      <span class="nav-icon">⚙️</span> الإعدادات
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="upfame-index.html" target="_blank">
+      🌐 الموقع الرئيسي
+    </a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">
+      <span id="page-label">لوحة التحكم</span>
+    </div>
+    <div class="topbar-actions">
+      <input class="topbar-search" type="text" placeholder="🔍 ابحث عن عميل...">
+      <div class="topbar-notif">🔔<span class="notif-dot"></span></div>
+      <a href="https://wa.me/201022202686" target="_blank" class="topbar-wa">
+        💬 واتساب
+      </a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <span class="stat-icon">👥</span>
+          <div class="stat-label">إجمالي العملاء</div>
+          <div class="stat-val">47</div>
+          <div class="stat-change up">↑ 3 هذا الشهر</div>
+        </div>
+        <div class="stat-card gold">
+          <span class="stat-icon">💰</span>
+          <div class="stat-label">إيرادات الشهر</div>
+          <div class="stat-val">892K</div>
+          <div class="stat-change up">↑ 18% عن الشهر السابق</div>
+        </div>
+        <div class="stat-card green">
+          <span class="stat-icon">✅</span>
+          <div class="stat-label">اشتراكات فعّالة</div>
+          <div class="stat-val">38</div>
+          <div class="stat-change up">↑ 5 هذا الأسبوع</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-icon">⏳</span>
+          <div class="stat-label">طلبات معلقة</div>
+          <div class="stat-val">12</div>
+          <div class="stat-change down">تحتاج مراجعة</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Revenue Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">إيرادات الأشهر الستة</div>
+            <select style="background:var(--bg);border:none;font-family:'Tajawal';font-size:0.8rem;color:var(--navy);padding:0.3rem 0.5rem;border-radius:6px;outline:none">
+              <option>2025</option><option>2024</option>
+            </select>
+          </div>
+          <div class="card-body chart-wrap">
+            <div class="mini-chart" id="revenue-chart"></div>
+          </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">المدفوعات هذا الشهر</div>
+            <button class="card-action">التفاصيل</button>
+          </div>
+          <div class="card-body">
+            <div class="pay-summary">
+              <div class="pay-row">
+                <div class="pay-row-left">
+                  <div class="pay-row-icon" style="background:#e8fdf0">💬</div>
+                  <div>
+                    <div class="pay-row-method">واتساب / تحويل يدوي</div>
+                    <div class="pay-row-count">18 معاملة</div>
+                  </div>
+                </div>
+                <div class="pay-row-amount">350,000 ج.م</div>
+              </div>
+              <div class="pay-row">
+                <div class="pay-row-left">
+                  <div class="pay-row-icon" style="background:rgba(84,122,149,0.1)">💙</div>
+                  <div>
+                    <div class="pay-row-method">InstaPay</div>
+                    <div class="pay-row-count">22 معاملة</div>
+                  </div>
+                </div>
+                <div class="pay-row-amount">352,000 ج.م</div>
+              </div>
+              <div class="pay-row">
+                <div class="pay-row-left">
+                  <div class="pay-row-icon" style="background:rgba(239,68,68,0.1)">❤️</div>
+                  <div>
+                    <div class="pay-row-method">Vodafone Cash</div>
+                    <div class="pay-row-count">9 معاملات</div>
+                  </div>
+                </div>
+                <div class="pay-row-amount">190,000 ج.م</div>
+              </div>
+            </div>
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(44,57,71,0.06);display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:0.82rem;font-weight:600;opacity:0.5">الإجمالي</div>
+              <div style="font-size:1.1rem;font-weight:800;color:var(--navy)">892,000 ج.م</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <!-- Platform Performance -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">أداء المنصات</div></div>
+          <div class="card-body">
+            <div class="quick-stat">
+              <div class="quick-stat-left">
+                <div class="quick-stat-icon" style="background:rgba(240,148,51,0.15)">📷</div>
+                <div><div class="quick-stat-name">Instagram</div><div class="quick-stat-sub">23 عميل</div></div>
+              </div>
+              <div><div class="quick-stat-val">+284K</div><div class="quick-stat-change" style="color:var(--green)">↑ 12.4%</div></div>
+            </div>
+            <div class="quick-stat">
+              <div class="quick-stat-left">
+                <div class="quick-stat-icon" style="background:rgba(255,0,0,0.1)">▶️</div>
+                <div><div class="quick-stat-name">YouTube</div><div class="quick-stat-sub">15 عميل</div></div>
+              </div>
+              <div><div class="quick-stat-val">+98K</div><div class="quick-stat-change" style="color:var(--green)">↑ 8.2%</div></div>
+            </div>
+            <div class="quick-stat">
+              <div class="quick-stat-left">
+                <div class="quick-stat-icon" style="background:rgba(0,0,0,0.06)">🎵</div>
+                <div><div class="quick-stat-name">TikTok</div><div class="quick-stat-sub">19 عميل</div></div>
+              </div>
+              <div><div class="quick-stat-val">+512K</div><div class="quick-stat-change" style="color:var(--green)">↑ 22.1%</div></div>
+            </div>
+            <div class="quick-stat">
+              <div class="quick-stat-left">
+                <div class="quick-stat-icon" style="background:rgba(24,119,242,0.1)">👤</div>
+                <div><div class="quick-stat-name">Facebook</div><div class="quick-stat-sub">11 عميل</div></div>
+              </div>
+              <div><div class="quick-stat-val">+45K</div><div class="quick-stat-change" style="color:var(--green)">↑ 5.8%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Package Distribution -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">توزيع الباقات</div></div>
+          <div class="card-body">
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Elite (35K)</span><span class="prog-val">8 عملاء</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:17%;background:var(--navy)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Pro (28K)</span><span class="prog-val">14 عميل</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:30%;background:var(--gold)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Growth (22K)</span><span class="prog-val">16 عميل</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:34%;background:var(--steel)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Starter (15K)</span><span class="prog-val">9 عملاء</span></div>
+              <div class="prog-bar"><div class="prog-fill" style="width:19%;background:#9db5c8"></div></div>
+            </div>
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(44,57,71,0.06);font-size:0.8rem;color:var(--navy);opacity:0.5;text-align:center">
+              47 عميل إجمالي — متوسط الباقة 25,300 ج.م
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">آخر النشاطات</div></div>
+          <div class="card-body" style="padding:0">
+            <div id="activity-feed" style="display:flex;flex-direction:column"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ORDERS ===== -->
+    <div class="page" id="page-orders">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <div>
+          <h2 style="font-size:1.1rem;font-weight:800">جميع الطلبات</h2>
+          <p style="font-size:0.8rem;opacity:0.45;margin-top:0.2rem">إدارة ومتابعة اشتراكات العملاء</p>
+        </div>
+        <button class="btn-save" onclick="showPage('add-client',document.querySelector('.nav-item:nth-child(7)'));showPage('add-client',null)">+ إضافة اشتراك جديد</button>
+      </div>
+
+      <!-- Filters -->
+      <div style="display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap">
+        <button onclick="filterOrders('all',this)" class="filter-btn active-filter" style="background:var(--navy);color:white;border:none;border-radius:6px;padding:0.45rem 1.1rem;font-family:'Tajawal';font-size:0.82rem;font-weight:600;cursor:pointer">الكل (47)</button>
+        <button onclick="filterOrders('active',this)" class="filter-btn" style="background:white;color:var(--navy);border:1px solid rgba(44,57,71,0.1);border-radius:6px;padding:0.45rem 1.1rem;font-family:'Tajawal';font-size:0.82rem;font-weight:600;cursor:pointer">فعّال (38)</button>
+        <button onclick="filterOrders('pending',this)" class="filter-btn" style="background:white;color:var(--navy);border:1px solid rgba(44,57,71,0.1);border-radius:6px;padding:0.45rem 1.1rem;font-family:'Tajawal';font-size:0.82rem;font-weight:600;cursor:pointer">معلق (12)</button>
+        <button onclick="filterOrders('paused',this)" class="filter-btn" style="background:white;color:var(--navy);border:1px solid rgba(44,57,71,0.1);border-radius:6px;padding:0.45rem 1.1rem;font-family:'Tajawal';font-size:0.82rem;font-weight:600;cursor:pointer">موقوف (4)</button>
+        <button onclick="filterOrders('cancelled',this)" class="filter-btn" style="background:white;color:var(--navy);border:1px solid rgba(44,57,71,0.1);border-radius:6px;padding:0.45rem 1.1rem;font-family:'Tajawal';font-size:0.82rem;font-weight:600;cursor:pointer">ملغي (2)</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table id="orders-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>العميل</th>
+                <th>الباقة</th>
+                <th>المنصات</th>
+                <th>المبلغ</th>
+                <th>طريقة الدفع</th>
+                <th>تاريخ الاشتراك</th>
+                <th>التجديد</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CLIENTS ===== -->
+    <div class="page" id="page-clients">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <div>
+          <h2 style="font-size:1.1rem;font-weight:800">قائمة العملاء</h2>
+          <p style="font-size:0.8rem;opacity:0.45;margin-top:0.2rem">47 عميل مسجل</p>
+        </div>
+      </div>
+      <div class="client-grid" id="clients-grid"></div>
+    </div>
+
+    <!-- ===== PAYMENTS ===== -->
+    <div class="page" id="page-payments">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800">سجل المدفوعات</h2>
+        <p style="font-size:0.8rem;opacity:0.45;margin-top:0.2rem">جميع الإيرادات والمعاملات المالية</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card gold"><span class="stat-icon">📅</span><div class="stat-label">هذا الشهر</div><div class="stat-val">892K</div><div class="stat-change up">↑ 18%</div></div>
+        <div class="stat-card blue"><span class="stat-icon">📅</span><div class="stat-label">الشهر الماضي</div><div class="stat-val">756K</div><div class="stat-change up">↑ 9%</div></div>
+        <div class="stat-card green"><span class="stat-icon">💵</span><div class="stat-label">المحصّل اليوم</div><div class="stat-val">63K</div><div class="stat-change up">3 مدفوعات</div></div>
+        <div class="stat-card red"><span class="stat-icon">⏰</span><div class="stat-label">متأخرات</div><div class="stat-val">125K</div><div class="stat-change down">5 عملاء</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل المعاملات</div><button class="card-action">تصدير Excel</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>العميل</th><th>المبلغ</th><th>الطريقة</th><th>الرقم</th><th>التاريخ</th><th>الحالة</th><th>ملاحظة</th></tr></thead>
+            <tbody id="payments-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PACKAGES ===== -->
+    <div class="page" id="page-packages">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800">إدارة الباقات</h2>
+        <p style="font-size:0.8rem;opacity:0.45;margin-top:0.2rem">تعديل أسعار ومميزات الباقات</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">
+        <div class="card" style="border-top:3px solid var(--steel)">
+          <div class="card-header"><div class="card-title">Starter</div><span class="status-badge active">فعّالة</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>السعر الشهري</label><input type="number" value="15000" onchange="updatePkgPrice(this,'starter')"></div>
+              <div class="form-group"><label>عدد المشتركين</label><input type="number" value="9" readonly></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem"><label>وصف الباقة</label><textarea>إدارة منصة واحدة، 12 بوست شهرياً، ستوري أسبوعي</textarea></div>
+            <button class="btn-save" onclick="showToast('تم تحديث باقة Starter')">حفظ التعديلات</button>
+          </div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--green)">
+          <div class="card-header"><div class="card-title">Growth</div><span class="status-badge active">فعّالة</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>السعر الشهري</label><input type="number" value="22000" onchange="updatePkgPrice(this,'growth')"></div>
+              <div class="form-group"><label>عدد المشتركين</label><input type="number" value="16" readonly></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem"><label>وصف الباقة</label><textarea>إدارة منصتين، 20 بوست، ريلز وستوري يومية</textarea></div>
+            <button class="btn-save" onclick="showToast('تم تحديث باقة Growth')">حفظ التعديلات</button>
+          </div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--gold)">
+          <div class="card-header"><div class="card-title">Pro — الأكثر طلباً</div><span class="status-badge active">فعّالة</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>السعر الشهري</label><input type="number" value="28000" onchange="updatePkgPrice(this,'pro')"></div>
+              <div class="form-group"><label>عدد المشتركين</label><input type="number" value="14" readonly></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem"><label>وصف الباقة</label><textarea>إدارة 3 منصات، إعلانات Meta، استراتيجية محتوى</textarea></div>
+            <button class="btn-save" onclick="showToast('تم تحديث باقة Pro')">حفظ التعديلات</button>
+          </div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--navy)">
+          <div class="card-header"><div class="card-title">Elite</div><span class="status-badge active">فعّالة</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>السعر الشهري</label><input type="number" value="35000" onchange="updatePkgPrice(this,'elite')"></div>
+              <div class="form-group"><label>عدد المشتركين</label><input type="number" value="8" readonly></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem"><label>وصف الباقة</label><textarea>جميع المنصات، محتوى غير محدود، مدير مخصص</textarea></div>
+            <button class="btn-save" onclick="showToast('تم تحديث باقة Elite')">حفظ التعديلات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADD CLIENT ===== -->
+    <div class="page" id="page-add-client">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800">إضافة عميل / اشتراك جديد</h2>
+        <p style="font-size:0.8rem;opacity:0.45;margin-top:0.2rem">سجّل بيانات العميل وطريقة الدفع</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem">
+        <div class="card">
+          <div class="card-header"><div class="card-title">بيانات العميل</div></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label>الاسم الكامل *</label><input type="text" placeholder="محمد أحمد" id="new-name"></div>
+              <div class="form-group"><label>رقم الواتساب *</label><input type="text" placeholder="01xxxxxxxxx" id="new-wa" style="direction:ltr"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>الباقة *</label>
+                <select id="new-pkg">
+                  <option value="">اختر الباقة</option>
+                  <option value="starter">Starter — 15,000 ج.م</option>
+                  <option value="growth">Growth — 22,000 ج.م</option>
+                  <option value="pro">Pro — 28,000 ج.م</option>
+                  <option value="elite">Elite — 35,000 ج.م</option>
+                </select>
+              </div>
+              <div class="form-group"><label>طريقة الدفع *</label>
+                <select id="new-pay">
+                  <option>واتساب / يدوي</option>
+                  <option>InstaPay</option>
+                  <option>Vodafone Cash</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>المنصات</label>
+                <select id="new-platforms" multiple style="height:90px">
+                  <option value="ig">Instagram</option>
+                  <option value="yt">YouTube</option>
+                  <option value="tk">TikTok</option>
+                  <option value="fb">Facebook</option>
+                </select>
+              </div>
+              <div class="form-group"><label>تاريخ بداية الاشتراك</label><input type="date" id="new-date"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.2rem"><label>ملاحظات</label><textarea id="new-notes" placeholder="أي ملاحظات خاصة بالعميل..."></textarea></div>
+            <button class="btn-save" onclick="addClient()">✓ إضافة العميل</button>
+            <button class="btn-outline" onclick="clearForm()">مسح</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.2rem">
+            <div class="card-header"><div class="card-title">معلومات الدفع</div></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:0.6rem">
+                <div style="background:var(--bg);padding:0.8rem 1rem;border-radius:8px">
+                  <div style="font-size:0.72rem;opacity:0.5;margin-bottom:0.2rem">واتساب / InstaPay / Vodafone Cash</div>
+                  <div style="font-size:1rem;font-weight:800;direction:ltr;color:var(--navy)">01022202686</div>
+                  <div style="font-size:0.72rem;opacity:0.5;margin-top:0.2rem">ياسين أيمن</div>
+                </div>
+                <button onclick="window.open('https://wa.me/201022202686','_blank')" style="background:#25D366;color:white;border:none;border-radius:8px;padding:0.65rem;font-family:'Tajawal';font-size:0.85rem;font-weight:700;cursor:pointer;width:100%">
+                  💬 تواصل مع العميل
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">آخر العملاء المضافين</div></div>
+            <div class="card-body" id="recent-adds" style="display:flex;flex-direction:column;gap:0.6rem"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="page" id="page-reports">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800">التقارير والإحصائيات</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">نمو العملاء — 2025</div></div>
+          <div class="card-body chart-wrap">
+            <div class="mini-chart" id="clients-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">ملخص الأداء</div></div>
+          <div class="card-body">
+            <div class="quick-stat"><div class="quick-stat-left"><div class="quick-stat-icon" style="background:rgba(34,197,94,0.1)">📈</div><div><div class="quick-stat-name">متوسط النمو الشهري</div><div class="quick-stat-sub">لجميع العملاء</div></div></div><div><div class="quick-stat-val" style="color:var(--green)">+18.4%</div></div></div>
+            <div class="quick-stat"><div class="quick-stat-left"><div class="quick-stat-icon" style="background:rgba(194,165,109,0.15)">💰</div><div><div class="quick-stat-name">متوسط قيمة العميل</div><div class="quick-stat-sub">شهرياً</div></div></div><div><div class="quick-stat-val">24,900 ج.م</div></div></div>
+            <div class="quick-stat"><div class="quick-stat-left"><div class="quick-stat-icon" style="background:rgba(84,122,149,0.1)">🔄</div><div><div class="quick-stat-name">معدل التجديد</div><div class="quick-stat-sub">شهر لشهر</div></div></div><div><div class="quick-stat-val" style="color:var(--green)">91%</div></div></div>
+            <div class="quick-stat"><div class="quick-stat-left"><div class="quick-stat-icon" style="background:rgba(239,68,68,0.1)">❌</div><div><div class="quick-stat-name">معدل الإلغاء</div><div class="quick-stat-sub">هذا الشهر</div></div></div><div><div class="quick-stat-val" style="color:var(--red)">4.3%</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="page" id="page-settings">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.1rem;font-weight:800">إعدادات النظام</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        <div class="card">
+          <div class="card-header"><div class="card-title">معلومات المدير</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label>الاسم</label><input type="text" value="ياسين أيمن"></div><div class="form-group"><label>الدور</label><input type="text" value="مدير النظام" readonly></div></div>
+            <div class="form-row"><div class="form-group"><label>رقم الواتساب</label><input type="text" value="01022202686" style="direction:ltr"></div><div class="form-group"><label>البريد الإلكتروني</label><input type="email" placeholder="yassin@upfame.com"></div></div>
+            <button class="btn-save" onclick="showToast('تم حفظ المعلومات')">حفظ التعديلات</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">معلومات الموقع</div></div>
+          <div class="card-body">
+            <div class="form-group" style="margin-bottom:1rem"><label>اسم الموقع</label><input type="text" value="UpFame"></div>
+            <div class="form-group" style="margin-bottom:1rem"><label>رقم InstaPay</label><input type="text" value="01022202686" style="direction:ltr"></div>
+            <div class="form-group" style="margin-bottom:1rem"><label>رقم Vodafone Cash</label><input type="text" value="01022202686" style="direction:ltr"></div>
+            <button class="btn-save" onclick="showToast('تم حفظ إعدادات الموقع')">حفظ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ===== DATA =====
+const clients = [
+  {id:1,name:'محمد الشرقاوي',wa:'01011111111',pkg:'pro',platforms:['ig','fb'],amount:28000,pay:'InstaPay',date:'2025-02-01',status:'active',color:'#547A95'},
+  {id:2,name:'سارة أحمد',wa:'01022222222',pkg:'elite',platforms:['yt','ig'],amount:35000,pay:'Vodafone Cash',date:'2025-01-15',status:'active',color:'#C2A56D'},
+  {id:3,name:'عمر خالد',wa:'01033333333',pkg:'growth',platforms:['tk','ig'],amount:22000,pay:'InstaPay',date:'2025-03-01',status:'active',color:'#2C3947'},
+  {id:4,name:'نور إبراهيم',wa:'01044444444',pkg:'starter',platforms:['ig'],amount:15000,pay:'واتساب',date:'2025-03-10',status:'pending',color:'#22c55e'},
+  {id:5,name:'أحمد رضا',wa:'01055555555',pkg:'pro',platforms:['ig','yt','tk'],amount:28000,pay:'InstaPay',date:'2025-02-20',status:'active',color:'#ef4444'},
+  {id:6,name:'منى حسن',wa:'01066666666',pkg:'growth',platforms:['ig','fb'],amount:22000,pay:'واتساب',date:'2025-01-25',status:'paused',color:'#f97316'},
+  {id:7,name:'كريم سامي',wa:'01077777777',pkg:'elite',platforms:['ig','yt','tk','fb'],amount:35000,pay:'Vodafone Cash',date:'2025-02-10',status:'active',color:'#8b5cf6'},
+  {id:8,name:'رنا محمود',wa:'01088888888',pkg:'starter',platforms:['tk'],amount:15000,pay:'InstaPay',date:'2025-03-15',status:'pending',color:'#06b6d4'},
+  {id:9,name:'يوسف عادل',wa:'01099999999',pkg:'pro',platforms:['yt'],amount:28000,pay:'InstaPay',date:'2025-01-10',status:'cancelled',color:'#6b7280'},
+];
+
+const activities = [
+  {icon:'💰',text:'دفع سارة أحمد 35,000 ج.م',time:'منذ 30 دقيقة',color:'#e8fdf0'},
+  {icon:'👤',text:'انضم محمد الشرقاوي — Pro',time:'منذ 2 ساعة',color:'rgba(84,122,149,0.1)'},
+  {icon:'🔄',text:'تجديد كريم سامي — Elite',time:'منذ 5 ساعات',color:'rgba(194,165,109,0.15)'},
+  {icon:'⚠️',text:'تجديد نور إبراهيم معلق',time:'أمس',color:'rgba(239,68,68,0.08)'},
+  {icon:'✅',text:'بدأ شغل حساب عمر خالد',time:'أمس',color:'rgba(34,197,94,0.08)'},
+];
+
+const payments = [
+  {id:1,name:'سارة أحمد',amount:35000,method:'Vodafone Cash',num:'01022202686',date:'2025-05-12',status:'active',note:'تجديد شهري'},
+  {id:2,name:'كريم سامي',amount:35000,method:'Vodafone Cash',num:'01022202686',date:'2025-05-10',status:'active',note:'Elite — شهر 5'},
+  {id:3,name:'أحمد رضا',amount:28000,method:'InstaPay',num:'01022202686',date:'2025-05-08',status:'active',note:'Pro — منصات 3'},
+  {id:4,name:'محمد الشرقاوي',amount:28000,method:'InstaPay',num:'01022202686',date:'2025-05-05',status:'active',note:'Pro شهر 4'},
+  {id:5,name:'عمر خالد',amount:22000,method:'InstaPay',num:'01022202686',date:'2025-05-03',status:'active',note:'Growth — TikTok+IG'},
+  {id:6,name:'نور إبراهيم',amount:15000,method:'واتساب',num:'01022202686',date:'2025-05-01',status:'pending',note:'في انتظار تأكيد'},
+];
+
+// ===== INIT =====
+window.onload = () => {
+  renderOrders(clients);
+  renderClients();
+  renderPayments();
+  renderActivity();
+  renderRecentAdds();
+  buildChart('revenue-chart',[650,720,680,810,756,892],['ديس','يناير','فبراير','مارس','أبريل','مايو'],true);
+  buildChart('clients-chart',[28,32,35,39,43,47],['ديس','يناير','فبراير','مارس','أبريل','مايو'],false);
+};
+
+const pkgLabels = {starter:'Starter',growth:'Growth',pro:'Pro',elite:'Elite'};
+const pkgColors = {starter:'starter',growth:'growth',pro:'pro',elite:'elite'};
+const statusLabels = {active:'فعّال',pending:'معلق',paused:'موقوف',cancelled:'ملغي'};
+
+function getNextMonth(dateStr){
+  const d = new Date(dateStr);
+  d.setMonth(d.getMonth()+1);
+  return d.toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'});
+}
+
+function renderOrders(data){
+  const tbody = document.getElementById('orders-body');
+  tbody.innerHTML = data.map((c,i) => `
+    <tr data-status="${c.status}">
+      <td style="opacity:0.4;font-size:0.78rem">#${String(c.id).padStart(3,'0')}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:0.6rem">
+          <div style="width:30px;height:30px;border-radius:50%;background:${c.color};display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:800;flex-shrink:0">${c.name[0]}</div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem">${c.name}</div>
+            <div style="font-size:0.72rem;opacity:0.4;direction:ltr">${c.wa}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="pkg-chip ${pkgColors[c.pkg]}">${pkgLabels[c.pkg]}</span></td>
+      <td><div class="platform-tags">${c.platforms.map(p=>`<span class="ptag ${p}">${p.toUpperCase()}</span>`).join('')}</div></td>
+      <td style="font-weight:700">${c.amount.toLocaleString()} ج.م</td>
+      <td style="font-size:0.82rem">${c.pay}</td>
+      <td style="font-size:0.8rem;opacity:0.6">${new Date(c.date).toLocaleDateString('ar-EG')}</td>
+      <td style="font-size:0.8rem;opacity:0.6">${getNextMonth(c.date)}</td>
+      <td><span class="status-badge ${c.status}">${statusLabels[c.status]}</span></td>
+      <td>
+        <div style="display:flex;gap:0.4rem">
+          <button class="tbl-action" onclick="window.open('https://wa.me/2${c.wa}','_blank')">💬</button>
+          <button class="tbl-action" onclick="changeStatus(${c.id})">${c.status==='active'?'⏸️':'▶️'}</button>
+          <button class="tbl-action" onclick="deleteOrder(${c.id})" style="color:var(--red)">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderClients(){
+  const grid = document.getElementById('clients-grid');
+  grid.innerHTML = clients.map(c => `
+    <div class="client-card">
+      <div class="client-card-top">
+        <div class="client-ava" style="background:${c.color}">${c.name[0]}</div>
+        <div>
+          <div class="client-card-name">${c.name}</div>
+          <div class="client-card-pkg"><span class="pkg-chip ${pkgColors[c.pkg]}">${pkgLabels[c.pkg]}</span> <span class="status-badge ${c.status}" style="font-size:0.68rem">${statusLabels[c.status]}</span></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem;opacity:0.5;display:flex;gap:0.4rem;margin-bottom:0.5rem">
+        ${c.platforms.map(p=>`<span class="ptag ${p}">${p.toUpperCase()}</span>`).join('')}
+      </div>
+      <div style="font-size:0.8rem;opacity:0.5;margin-bottom:0.8rem">💰 ${c.amount.toLocaleString()} ج.م / شهر &nbsp;·&nbsp; ${c.pay}</div>
+      <div class="client-card-actions">
+        <button class="btn-xs primary" onclick="showToast('عرض تقرير ${c.name}')">التقرير</button>
+        <button class="btn-xs wa" onclick="window.open('https://wa.me/2${c.wa}','_blank')">💬 واتساب</button>
+        <button class="btn-xs secondary" onclick="showToast('تم تعديل بيانات ${c.name}')">تعديل</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPayments(){
+  const tbody = document.getElementById('payments-body');
+  tbody.innerHTML = payments.map(p => `
+    <tr>
+      <td style="opacity:0.4">#${p.id}</td>
+      <td style="font-weight:700">${p.name}</td>
+      <td style="font-weight:800;color:var(--navy)">${p.amount.toLocaleString()} ج.م</td>
+      <td>${p.method}</td>
+      <td style="direction:ltr;font-size:0.82rem;opacity:0.7">${p.num}</td>
+      <td style="opacity:0.6;font-size:0.8rem">${new Date(p.date).toLocaleDateString('ar-EG')}</td>
+      <td><span class="status-badge ${p.status}">${statusLabels[p.status]||p.status}</span></td>
+      <td style="opacity:0.5;font-size:0.78rem">${p.note}</td>
+    </tr>
+  `).join('');
+}
+
+function renderActivity(){
+  const feed = document.getElementById('activity-feed');
+  feed.innerHTML = activities.map(a => `
+    <div style="display:flex;align-items:flex-start;gap:0.7rem;padding:0.75rem 1.5rem;border-bottom:1px solid rgba(44,57,71,0.05)">
+      <div style="width:30px;height:30px;border-radius:8px;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">${a.icon}</div>
+      <div>
+        <div style="font-size:0.83rem;font-weight:600;color:var(--navy)">${a.text}</div>
+        <div style="font-size:0.72rem;opacity:0.4;margin-top:0.15rem">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRecentAdds(){
+  const el = document.getElementById('recent-adds');
+  el.innerHTML = clients.slice(-4).reverse().map(c => `
+    <div style="display:flex;align-items:center;gap:0.7rem;padding:0.6rem;background:var(--bg);border-radius:8px">
+      <div style="width:28px;height:28px;border-radius:50%;background:${c.color};display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:800">${c.name[0]}</div>
+      <div style="flex:1"><div style="font-size:0.82rem;font-weight:700">${c.name}</div><div style="font-size:0.7rem;opacity:0.45">${pkgLabels[c.pkg]} — ${c.amount.toLocaleString()} ج.م</div></div>
+      <span class="status-badge ${c.status}" style="font-size:0.68rem">${statusLabels[c.status]}</span>
+    </div>
+  `).join('');
+}
+
+function buildChart(id, values, labels, isRevenue){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const max = Math.max(...values);
+  el.innerHTML = values.map((v,i) => {
+    const h = Math.round((v/max)*140);
+    const isLast = i===values.length-1;
+    return `<div class="mini-bar" style="height:${h}px;background:${isLast?'var(--gold)':'var(--steel)'};opacity:${isLast?1:0.4}">
+      <span class="mini-bar-label">${labels[i]}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== PAGE NAV =====
+function showPage(id, navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  if(navEl){
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+  const labels = {dashboard:'لوحة التحكم',orders:'الطلبات',clients:'العملاء',payments:'المدفوعات',packages:'الباقات',reports:'التقارير','add-client':'إضافة عميل',settings:'الإعدادات'};
+  document.getElementById('page-label').textContent = labels[id]||id;
+  if(id==='reports'){
+    setTimeout(()=>buildChart('clients-chart',[28,32,35,39,43,47],['ديس','يناير','فبراير','مارس','أبريل','مايو'],false),100);
+  }
+}
+
+// ===== ACTIONS =====
+function filterOrders(status, btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>{b.style.background='white';b.style.color='var(--navy)'});
+  btn.style.background='var(--navy)';btn.style.color='white';
+  const filtered = status==='all'?clients:clients.filter(c=>c.status===status);
+  renderOrders(filtered);
+}
+
+function changeStatus(id){
+  const c = clients.find(x=>x.id===id);
+  if(!c) return;
+  c.status = c.status==='active'?'paused':'active';
+  renderOrders(clients);
+  showToast(`تم تغيير حالة ${c.name}`);
+}
+
+function deleteOrder(id){
+  const idx = clients.findIndex(x=>x.id===id);
+  const name = clients[idx]?.name;
+  if(idx>-1){ clients.splice(idx,1); renderOrders(clients); showToast(`تم حذف ${name}`); }
+}
+
+function addClient(){
+  const name = document.getElementById('new-name').value;
+  const wa = document.getElementById('new-wa').value;
+  const pkg = document.getElementById('new-pkg').value;
+  if(!name||!wa||!pkg){ showToast('❌ يرجى ملء جميع الحقول المطلوبة'); return; }
+  const amounts = {starter:15000,growth:22000,pro:28000,elite:35000};
+  const newC = {
+    id:clients.length+1,name,wa,pkg,
+    platforms:Array.from(document.getElementById('new-platforms').selectedOptions).map(o=>o.value),
+    amount:amounts[pkg],
+    pay:document.getElementById('new-pay').value,
+    date:document.getElementById('new-date').value||new Date().toISOString().split('T')[0],
+    status:'pending',
+    color:['#547A95','#C2A56D','#2C3947','#22c55e','#8b5cf6'][Math.floor(Math.random()*5)]
+  };
+  clients.unshift(newC);
+  renderOrders(clients);
+  renderClients();
+  renderRecentAdds();
+  clearForm();
+  showToast(`✓ تم إضافة ${name} بنجاح`);
+  showPage('orders', document.querySelector('.nav-item:nth-child(2)'));
+}
+
+function clearForm(){
+  ['new-name','new-wa','new-notes','new-date'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('new-pkg').value='';
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function updatePkgPrice(input, pkg){
+  showToast(`تم تحديث سعر باقة ${pkgLabels[pkg]} إلى ${parseInt(input.value).toLocaleString()} ج.م`);
+}
+</script>
+</body>
+</html>
